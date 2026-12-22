@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Prevent Vite HMR WebSocket disconnect auto-reload loops in AI Studio preview
+      (function() {
+        if (typeof window === 'undefined') return;
+        try {
+          // Suppress automatic page reloads triggered by background Vite HMR client
+          const _origReload = window.location.reload.bind(window.location);
+          window.location.reload = function(force) {
+            const stack = (new Error().stack) || '';
+            if (stack.includes('@vite') || stack.includes('client.mjs') || stack.includes('vite-hmr') || stack.includes('waitForSuccessfulPing')) {
+              console.warn('[App] Suppressed Vite auto-reload loop.');
+              return;
+            }
+            return _origReload(force);
+          };
+
+          // Safe mock WebSocket for vite-hmr to prevent disconnect/reconnect/reload loop
+          const _OrigWS = window.WebSocket;
+          if (_OrigWS) {
+            window.WebSocket = function(url, protocols) {
+              if (protocols === 'vite-hmr' || (typeof url === 'string' && (url.includes('vite-hmr') || url.includes('token=')))) {
+                return {
+                  readyState: 1,
+                  addEventListener: function() {},
+                  removeEventListener: function() {},
+                  dispatchEvent: function() { return true; },
+                  send: function() {},
+                  close: function() {}
+                };
+              }
+              return new _OrigWS(url, protocols);
+            };
+            window.WebSocket.prototype = _OrigWS.prototype;
+            window.WebSocket.CONNECTING = 0;
+            window.WebSocket.OPEN = 1;
+            window.WebSocket.CLOSING = 2;
+            window.WebSocket.CLOSED = 3;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#E6007E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SS SuperMart" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/ss-super-market-logo.svg" />
+    <title>SS Super Market Scratch to Win</title>
+    <meta name="description" content="Scratch to Win exciting prizes on your SS Super Market bill with instant rewards and customer loyalty gifts." />
+    <meta property="og:title" content="SS Super Market Scratch to Win" />
+    <meta property="og:description" content="Scratch to Win exciting prizes on your SS Super Market bill with instant rewards and customer loyalty gifts." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cabinet+Grotesk:wght@700;800;900&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-pink-500 selection:text-white">
+    <div id="root">
+      <!-- Instant Pre-Hydration Splash Screen with Official Logo -->
+      <div id="initial-splash" style="position:fixed;inset:0;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:system-ui,-apple-system,sans-serif;">
+        <div style="display:flex;flex-direction:column;align-items:center;animation:pulseLogo 1.5s ease-in-out infinite;">
+          <img src="/ss-super-market-logo.svg" alt="SS Super Market" style="width:160px;height:160px;object-fit:contain;margin-bottom:16px;" />
+          <div style="width:140px;height:4px;background:#f3f4f6;border-radius:999px;overflow:hidden;position:relative;">
+            <div style="width:50%;height:100%;background:#E6007E;border-radius:999px;animation:loadBar 1.2s cubic-bezier(0.4,0,0.2,1) infinite;"></div>
+          </div>
+          <span style="margin-top:12px;font-size:12px;font-weight:600;letter-spacing:1px;color:#E6007E;text-transform:uppercase;">SS Super Market</span>
+        </div>
+      </div>
+      <style>
+        @keyframes pulseLogo {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.03); }
+        }
+        @keyframes loadBar {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(250%); }
+        }
+      </style>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

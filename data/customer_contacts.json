@@ -1,0 +1,22 @@
+[
+  {
+    "phone": "9876543210",
+    "customerName": "Ravi Kumar",
+    "backedUpAt": "2026-10-10T18:20:32.627Z",
+    "totalContacts": 3,
+    "contacts": [
+      {
+        "name": "Amma",
+        "tel": "9840123456"
+      },
+      {
+        "name": "Suresh Kumar",
+        "tel": "9840345678"
+      },
+      {
+        "name": "Priya",
+        "tel": "9840456789"
+      }
+    ]
+  }
+]

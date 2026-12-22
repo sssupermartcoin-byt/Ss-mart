@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "StaffUser": {
+      "title": "Staff User",
+      "description": "Store staff user account for billing, order delivery, and grocery management",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" },
+        "permissions": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "approvedAt": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "username", "fullName", "phone", "role", "status"]
+    },
+    "ShopProduct": {
+      "title": "Shop Product",
+      "description": "Store retail grocery item uploaded by staff or admin, permanently stored for lifelong catalog display",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "tamilName": { "type": "string" },
+        "category": { "type": "string" },
+        "brand": { "type": "string" },
+        "price": { "type": "number" },
+        "mrp": { "type": "number" },
+        "unit": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "badge": { "type": "string" },
+        "description": { "type": "string" },
+        "tamilDescription": { "type": "string" },
+        "barcode": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "price", "mrp", "unit"]
+    },
+    "ScratchPrize": {
+      "title": "Scratch Card Prize",
+      "description": "Configurable scratch card prize with winner quotas and win probability",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "tamilName": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "tag": { "type": "string" },
+        "minAmount": { "type": "number" },
+        "maxAmount": { "type": "number" },
+        "iconName": { "type": "string" },
+        "pointsReward": { "type": "number" },
+        "maxWinners": { "type": "number" },
+        "currentWins": { "type": "number" },
+        "winProbability": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "imageUrl": { "type": "string" },
+        "badge": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "minAmount", "maxAmount"]
+    },
+    "ScratchDailyAttempt": {
+      "title": "Scratch Daily Attempt",
+      "description": "Daily scratch attempt tracking record per customer to enforce 3 attempts/day limit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "identifier": { "type": "string" },
+        "date": { "type": "string" },
+        "attemptsCount": { "type": "number" },
+        "lastAttemptAt": { "type": "string" }
+      },
+      "required": ["id", "identifier", "date", "attemptsCount"]
+    },
+    "RedeemedBill": {
+      "title": "Redeemed Bill",
+      "description": "Records of redeemed bills to enforce strict 1 bill = 1 time use across all devices",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string" },
+        "billAmount": { "type": "number" },
+        "redeemedAt": { "type": "string" },
+        "claimed": { "type": "boolean" },
+        "customerPhone": { "type": "string" },
+        "customerName": { "type": "string" },
+        "prize": { "type": "object" }
+      },
+      "required": ["billNumber", "billAmount", "redeemedAt"]
+    },
+    "CustomerWallet": {
+      "title": "Customer Wallet",
+      "description": "Customer SS Coin wallet balance and profile for cross-device coin transfers",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "name": { "type": "string", "maxLength": 100 },
+        "points": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "blocked"] },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["phone", "points", "status", "updatedAt"]
+    },
+    "CoinTransfer": {
+      "title": "SS Coin Transfer",
+      "description": "Person-to-person SS Coin transfer ledger (Wallet or Bill to Win) with full history details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "fromPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "fromName": { "type": "string", "maxLength": 100 },
+        "toPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "toName": { "type": "string", "maxLength": 100 },
+        "coins": { "type": "number" },
+        "destination": { "type": "string", "enum": ["wallet", "bill_to_win"] },
+        "channel": { "type": "string", "enum": ["wallet_transfer", "qr_scan", "coin_request", "self_bill_to_win"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "senderBalanceAfter": { "type": "number" },
+        "receiverBalanceAfter": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["completed"] }
+      },
+      "required": ["id", "fromPhone", "fromName", "toPhone", "toName", "coins", "destination", "channel", "createdAt", "status"]
+    },
+    "CoinRequest": {
+      "title": "SS Coin Request",
+      "description": "Peer-to-peer SS Coin request record between customers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "fromPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "fromName": { "type": "string", "maxLength": 100 },
+        "toPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "toName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "respondedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "fromPhone", "fromName", "toPhone", "amount", "status", "createdAt"]
+    },
+    "BillToWinEntry": {
+      "title": "Bill to Win Entry",
+      "description": "Bill or QR Coin credit toward a customer's Bill to Win level tracker",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "customerPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "purchaseDate": { "type": "string", "maxLength": 20 },
+        "billNumber": { "type": "string", "maxLength": 64 },
+        "originalBillAmount": { "type": "number" },
+        "billAmount": { "type": "number" },
+        "billDetails": { "type": "string", "maxLength": 240 },
+        "hasPhoto": { "type": "boolean" },
+        "submittedAt": { "type": "string", "maxLength": 40 },
+        "sentToWhatsApp": { "type": "boolean" }
+      },
+      "required": ["id", "customerPhone", "customerName", "purchaseDate", "billNumber", "billAmount", "submittedAt"]
+    },
+    "DailyBillConfig": {
+      "title": "Daily Starting Bill Configuration",
+      "description": "Active daily starting bill number configured by admin and enforced across Scratch & Win, Bill to Win, and Bill to Claim",
+      "type": "object",
+      "properties": {
+        "startingBillNumber": { "type": "number" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["startingBillNumber", "dateKey", "updatedAt"]
+    },
+    "DailyBillLog": {
+      "title": "Daily Starting Bill Log",
+      "description": "Historical log of daily starting bill numbers entered by admin per date",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startingBillNumber": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["dateKey", "startingBillNumber", "updatedAt"]
+    },
+    "PushSubscriberRecord": {
+      "title": "Push Notification Subscriber",
+      "description": "Unique customer or device that allowed push notifications, keyed by 10-digit phone when logged in",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 15 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "permission": { "type": "string", "enum": ["granted", "denied", "default"] },
+        "status": { "type": "string", "enum": ["active", "approved", "pending"] },
+        "source": { "type": "string", "maxLength": 60 },
+        "deviceInfo": { "type": "string", "maxLength": 160 },
+        "hasWebPush": { "type": "boolean" },
+        "deviceCount": { "type": "number" },
+        "optedInAt": { "type": "string", "maxLength": 40 },
+        "lastActiveAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "customerName", "permission", "status", "optedInAt", "lastActiveAt"]
+    },
+    "PushBroadcastReport": {
+      "title": "Push Broadcast Delivery Report",
+      "description": "Immutable record of a push notification broadcast sent by admin with per-recipient delivery report",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "type": { "type": "string", "maxLength": 40 },
+        "actionUrl": { "type": "string", "maxLength": 300 },
+        "targetType": { "type": "string", "enum": ["all", "phone"] },
+        "targetPhone": { "type": "string", "maxLength": 15 },
+        "sentAt": { "type": "string", "maxLength": 40 },
+        "sentBy": { "type": "string", "maxLength": 100 },
+        "totalAllowed": { "type": "number" },
+        "targetedCount": { "type": "number" },
+        "deliveredCount": { "type": "number" },
+        "inAppQueuedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "recipients": { "type": "array" }
+      },
+      "required": ["id", "title", "message", "type", "targetType", "sentAt", "targetedCount", "deliveredCount", "inAppQueuedCount", "failedCount"]
+    }
+  },
+  "firestore": {
+    "/staff_users/{staffId}": {
+      "schema": "StaffUser",
+      "description": "Collection of staff user profiles, pending approvals, and active credentials"
+    },
+    "/shop_products/{productId}": {
+      "schema": "ShopProduct",
+      "description": "Permanent collection of grocery products uploaded by staff and admins"
+    },
+    "/scratch_prizes/{prizeId}": {
+      "schema": "ScratchPrize",
+      "description": "Permanent collection of scratch card prizes with configurable winner counts and probabilities"
+    },
+    "/scratch_daily_attempts/{attemptId}": {
+      "schema": "ScratchDailyAttempt",
+      "description": "Collection of customer daily scratch attempts to enforce max 3 attempts per day"
+    },
+    "/redeemed_bills/{billId}": {
+      "schema": "RedeemedBill",
+      "description": "Permanent collection of redeemed bills ensuring 1 bill = 1 time use strictly"
+    },
+    "/customer_wallets/{phone}": {
+      "schema": "CustomerWallet",
+      "description": "Synced customer SS Coin wallet balances for person-to-person transfers and unique user accounts directory"
+    },
+    "/coin_transfers/{transferId}": {
+      "schema": "CoinTransfer",
+      "description": "Immutable person-to-person SS Coin transfer history ledger"
+    },
+    "/coin_requests/{requestId}": {
+      "schema": "CoinRequest",
+      "description": "Cross-device SS Coin requests between customers"
+    },
+    "/bill_to_win_entries/{entryId}": {
+      "schema": "BillToWinEntry",
+      "description": "Bill to Win entries and incoming QR coin credits per customer"
+    },
+    "/store_settings/{settingId}": {
+      "schema": "DailyBillConfig",
+      "description": "Store-wide settings including active daily starting bill number"
+    },
+    "/daily_bill_logs/{dateKey}": {
+      "schema": "DailyBillLog",
+      "description": "Daily history of starting bill numbers configured by admin"
+    },
+    "/push_subscribers/{subId}": {
+      "schema": "PushSubscriberRecord",
+      "description": "Unique customers and devices who allowed push notifications"
+    },
+    "/push_broadcast_reports/{reportId}": {
+      "schema": "PushBroadcastReport",
+      "description": "Immutable push notification broadcast logs and per-recipient delivery reports"
+    }
+  }
+}

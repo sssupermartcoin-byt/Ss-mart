@@ -1,0 +1,6 @@
+{
+  "name": "SS Super Market Scratch to Win",
+  "description": "Scratch to Win exciting prizes on your SS Super Market bill with instant rewards and customer loyalty gifts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

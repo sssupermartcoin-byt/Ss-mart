@@ -1,0 +1,14 @@
+[
+  {
+    "id": "sub-cust-7299399199",
+    "phone": "7299399199",
+    "customerName": "Nawaz Store Admin",
+    "source": "customer_auto_on",
+    "permission": "granted",
+    "status": "active",
+    "deviceInfo": "Mobile / Web",
+    "optedInAt": "2026-09-27T18:06:08.967Z",
+    "lastActiveAt": "2026-09-27T18:06:34.124Z",
+    "testNotificationSent": true
+  }
+]

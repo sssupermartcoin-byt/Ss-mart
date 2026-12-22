@@ -1,0 +1,73 @@
+[
+  {
+    "id": "usr-master-admin",
+    "username": "admin",
+    "password": "***",
+    "fullName": "SS Store Owner & Super Admin",
+    "phone": "7299399199",
+    "role": "super_admin",
+    "permissions": [
+      "bills",
+      "ecommerce",
+      "customers",
+      "napkins",
+      "slideshow",
+      "notifications",
+      "pos",
+      "users",
+      "tasks"
+    ],
+    "status": "active",
+    "createdAt": "2026-09-27T16:20:40.360Z"
+  },
+  {
+    "id": "usr-demo-billing",
+    "username": "karthik_pos",
+    "password": "ss1234",
+    "fullName": "Karthik Raja",
+    "phone": "9842012345",
+    "role": "billing_staff",
+    "permissions": [
+      "pos",
+      "bills",
+      "customers",
+      "tasks"
+    ],
+    "status": "active",
+    "createdAt": "2026-08-15T10:30:00.000Z"
+  },
+  {
+    "id": "usr-demo-mgr",
+    "username": "meena_manager",
+    "password": "mgr5678",
+    "fullName": "Meenakshi Sundaram",
+    "phone": "9842098765",
+    "role": "store_manager",
+    "permissions": [
+      "bills",
+      "ecommerce",
+      "customers",
+      "napkins",
+      "slideshow",
+      "notifications",
+      "subscribers",
+      "domain",
+      "pos",
+      "tasks",
+      "staff"
+    ],
+    "status": "active",
+    "createdAt": "2026-08-20T11:00:00.000Z"
+  },
+  {
+    "id": "staff-9443322110-8888",
+    "username": "9443322110",
+    "phone": "9443322110",
+    "fullName": "Praveen Customer",
+    "password": "1234",
+    "status": "active",
+    "role": "billing_staff",
+    "approvedAt": "2026-09-30T20:40:22.539Z",
+    "approvedBy": "admin"
+  }
+]

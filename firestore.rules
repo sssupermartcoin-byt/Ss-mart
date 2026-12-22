@@ -1,0 +1,246 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 10 && phone.size() <= 15 && phone.matches('^[0-9]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidDailyBillConfig(data) {
+      return data.keys().hasAll(['startingBillNumber', 'dateKey', 'updatedAt'])
+        && data.keys().hasOnly(['startingBillNumber', 'dateKey', 'updatedAt', 'updatedBy', 'note'])
+        && (data.startingBillNumber is int || data.startingBillNumber is float)
+        && data.startingBillNumber >= 1
+        && data.startingBillNumber <= 999999999
+        && isValidDateKey(data.dateKey)
+        && data.updatedAt is string && data.updatedAt.size() <= 40
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 100))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200));
+    }
+
+    function isValidCustomerWallet(data) {
+      return data.keys().hasAll(['phone', 'points', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['phone', 'name', 'points', 'status', 'updatedAt'])
+        && isValidPhone(data.phone)
+        && (!('name' in data) || (data.name is string && data.name.size() <= 100))
+        && (data.points is int || data.points is float) && data.points >= 0
+        && data.status in ['active', 'blocked']
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidCoinTransfer(data) {
+      return data.keys().hasAll(['id', 'fromPhone', 'fromName', 'toPhone', 'toName', 'coins', 'destination', 'channel', 'createdAt', 'status'])
+        && data.keys().hasOnly(['id', 'fromPhone', 'fromName', 'toPhone', 'toName', 'coins', 'destination', 'channel', 'note', 'senderBalanceAfter', 'receiverBalanceAfter', 'createdAt', 'status'])
+        && isValidId(data.id)
+        && isValidPhone(data.fromPhone)
+        && data.fromName is string && data.fromName.size() <= 100
+        && isValidPhone(data.toPhone)
+        && (data.fromPhone != data.toPhone || data.destination == 'bill_to_win')
+        && data.toName is string && data.toName.size() <= 100
+        && (data.coins is int || data.coins is float) && data.coins >= 1
+        && data.destination in ['wallet', 'bill_to_win']
+        && data.channel in ['wallet_transfer', 'qr_scan', 'coin_request', 'self_bill_to_win']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && (!('senderBalanceAfter' in data) || ((data.senderBalanceAfter is int || data.senderBalanceAfter is float) && data.senderBalanceAfter >= 0))
+        && (!('receiverBalanceAfter' in data) || ((data.receiverBalanceAfter is int || data.receiverBalanceAfter is float) && data.receiverBalanceAfter >= 0))
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.status == 'completed';
+    }
+
+    function isValidCoinRequest(data) {
+      return data.keys().hasAll(['id', 'fromPhone', 'fromName', 'toPhone', 'amount', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'fromPhone', 'fromName', 'toPhone', 'toName', 'amount', 'note', 'status', 'createdAt', 'respondedAt'])
+        && isValidId(data.id)
+        && isValidPhone(data.fromPhone)
+        && data.fromName is string && data.fromName.size() <= 100
+        && isValidPhone(data.toPhone)
+        && data.fromPhone != data.toPhone
+        && (!('toName' in data) || (data.toName is string && data.toName.size() <= 100))
+        && (data.amount is int || data.amount is float) && data.amount >= 1
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('respondedAt' in data) || (data.respondedAt is string && data.respondedAt.size() <= 40));
+    }
+
+    function isValidBillToWinEntry(data) {
+      return data.keys().hasAll(['id', 'customerPhone', 'customerName', 'purchaseDate', 'billNumber', 'billAmount', 'submittedAt'])
+        && data.keys().hasOnly(['id', 'customerPhone', 'customerName', 'purchaseDate', 'billNumber', 'originalBillAmount', 'billAmount', 'billDetails', 'hasPhoto', 'submittedAt', 'sentToWhatsApp'])
+        && isValidId(data.id)
+        && isValidPhone(data.customerPhone)
+        && data.customerName is string && data.customerName.size() <= 100
+        && data.purchaseDate is string && data.purchaseDate.size() <= 20
+        && data.billNumber is string && data.billNumber.size() >= 1 && data.billNumber.size() <= 64
+        && (!('originalBillAmount' in data) || ((data.originalBillAmount is int || data.originalBillAmount is float) && data.originalBillAmount >= 0))
+        && (data.billAmount is int || data.billAmount is float) && data.billAmount >= 1
+        && (!('billDetails' in data) || (data.billDetails is string && data.billDetails.size() <= 240))
+        && (!('hasPhoto' in data) || data.hasPhoto is bool)
+        && data.submittedAt is string && data.submittedAt.size() <= 40
+        && (!('sentToWhatsApp' in data) || data.sentToWhatsApp is bool);
+    }
+
+    function isValidPushSubscriber(data) {
+      return data.keys().hasAll(['id', 'customerName', 'permission', 'status', 'optedInAt', 'lastActiveAt'])
+        && data.keys().hasOnly(['id', 'phone', 'customerName', 'permission', 'status', 'source', 'deviceInfo', 'hasWebPush', 'deviceCount', 'optedInAt', 'lastActiveAt'])
+        && isValidId(data.id)
+        && (!('phone' in data) || data.phone == '' || isValidPhone(data.phone))
+        && data.customerName is string && data.customerName.size() <= 100
+        && data.permission in ['granted', 'denied', 'default']
+        && data.status in ['active', 'approved', 'pending']
+        && (!('source' in data) || (data.source is string && data.source.size() <= 60))
+        && (!('deviceInfo' in data) || (data.deviceInfo is string && data.deviceInfo.size() <= 160))
+        && (!('hasWebPush' in data) || data.hasWebPush is bool)
+        && (!('deviceCount' in data) || ((data.deviceCount is int || data.deviceCount is float) && data.deviceCount >= 1 && data.deviceCount <= 100))
+        && data.optedInAt is string && data.optedInAt.size() <= 40
+        && data.lastActiveAt is string && data.lastActiveAt.size() <= 40;
+    }
+
+    function isValidPushBroadcastReport(data) {
+      return data.keys().hasAll(['id', 'title', 'message', 'type', 'targetType', 'sentAt', 'targetedCount', 'deliveredCount', 'inAppQueuedCount', 'failedCount'])
+        && data.keys().hasOnly(['id', 'title', 'message', 'type', 'actionUrl', 'targetType', 'targetPhone', 'sentAt', 'sentBy', 'totalAllowed', 'targetedCount', 'deliveredCount', 'inAppQueuedCount', 'failedCount', 'recipients'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000
+        && data.type is string && data.type.size() <= 40
+        && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 300))
+        && data.targetType in ['all', 'phone']
+        && (!('targetPhone' in data) || data.targetPhone == '' || isValidPhone(data.targetPhone))
+        && data.sentAt is string && data.sentAt.size() <= 40
+        && (!('sentBy' in data) || (data.sentBy is string && data.sentBy.size() <= 100))
+        && (!('totalAllowed' in data) || ((data.totalAllowed is int || data.totalAllowed is float) && data.totalAllowed >= 0))
+        && (data.targetedCount is int || data.targetedCount is float) && data.targetedCount >= 0
+        && (data.deliveredCount is int || data.deliveredCount is float) && data.deliveredCount >= 0
+        && (data.inAppQueuedCount is int || data.inAppQueuedCount is float) && data.inAppQueuedCount >= 0
+        && (data.failedCount is int || data.failedCount is float) && data.failedCount >= 0
+        && (!('recipients' in data) || (data.recipients is list && data.recipients.size() <= 250));
+    }
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health probe document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Staff Users: store staff self-registrations, approval queue, and cross-device authentication credentials
+    match /staff_users/{staffId} {
+      allow read, write: if true;
+    }
+
+    // Shop Products: lifelong grocery catalog items uploaded by staff and admins
+    match /shop_products/{productId} {
+      allow read, write: if true;
+    }
+
+    // Scratch Card Prizes: lifelong configurable prize pool with winner quotas and odds
+    match /scratch_prizes/{prizeId} {
+      allow read, write: if true;
+    }
+
+    // Scratch Daily Attempts: enforcement of max 3 attempts per user per day
+    match /scratch_daily_attempts/{attemptId} {
+      allow read, write: if true;
+    }
+
+    // Redeemed Bills: strictly 1 bill = 1 time use permanently across all devices
+    match /redeemed_bills/{billId} {
+      allow read, write: if true;
+    }
+
+    // Earned Bills (Option 4): bills converted to loyalty points
+    match /earned_bills/{billId} {
+      allow read, write: if true;
+    }
+
+    // Customer Wallets: schema-validated SS Coin balances (no passwords/emails) for transfers & unique user directory
+    match /customer_wallets/{phone} {
+      allow get: if isValidPhone(phone);
+      allow list: if true;
+      allow create, update: if isValidPhone(phone)
+        && isValidCustomerWallet(request.resource.data)
+        && request.resource.data.phone == phone;
+      allow delete: if false;
+    }
+
+    // Coin Transfers: immutable person-to-person transfer history ledger
+    match /coin_transfers/{transferId} {
+      allow read: if true;
+      allow create: if isValidId(transferId)
+        && isValidCoinTransfer(request.resource.data)
+        && request.resource.data.id == transferId;
+      allow update, delete: if false;
+    }
+
+    // Coin Requests: cross-device coin requests between members
+    match /coin_requests/{requestId} {
+      allow read: if true;
+      allow create: if isValidId(requestId)
+        && isValidCoinRequest(request.resource.data)
+        && request.resource.data.id == requestId;
+      allow update: if isValidId(requestId)
+        && isValidCoinRequest(request.resource.data)
+        && request.resource.data.id == requestId
+        && request.resource.data.fromPhone == resource.data.fromPhone
+        && request.resource.data.toPhone == resource.data.toPhone
+        && request.resource.data.amount == resource.data.amount
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    // Bill to Win Entries: incoming QR coin boosts and bill credits
+    match /bill_to_win_entries/{entryId} {
+      allow read: if true;
+      allow create: if isValidId(entryId)
+        && isValidBillToWinEntry(request.resource.data)
+        && request.resource.data.id == entryId;
+      allow update, delete: if false;
+    }
+
+    // Store Settings: active daily starting bill number configuration
+    match /store_settings/{settingId} {
+      allow get: if settingId == 'daily_bill_config';
+      allow list: if false;
+      allow create, update: if settingId == 'daily_bill_config'
+        && isValidDailyBillConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Daily Starting Bill Logs: history per date (YYYY-MM-DD)
+    match /daily_bill_logs/{dateKey} {
+      allow read: if true;
+      allow create, update: if isValidDateKey(dateKey)
+        && isValidDailyBillConfig(request.resource.data)
+        && request.resource.data.dateKey == dateKey;
+      allow delete: if false;
+    }
+
+    // Push Subscribers: unique customers/devices who allowed push notifications
+    match /push_subscribers/{subId} {
+      allow read: if true;
+      allow create, update: if isValidId(subId)
+        && isValidPushSubscriber(request.resource.data)
+        && request.resource.data.id == subId;
+      allow delete: if isValidId(subId);
+    }
+
+    // Push Broadcast Reports: immutable send & delivery reports
+    match /push_broadcast_reports/{reportId} {
+      allow read: if true;
+      allow create: if isValidId(reportId)
+        && isValidPushBroadcastReport(request.resource.data)
+        && request.resource.data.id == reportId;
+      allow update, delete: if false;
+    }
+  }
+}

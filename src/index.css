@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --color-magenta-50: #fdf2f8;
+  --color-magenta-100: #fce7f3;
+  --color-magenta-200: #fbcfe8;
+  --color-magenta-300: #f472b6;
+  --color-magenta-400: #e81d86;
+  --color-magenta-500: #e5007d;
+  --color-magenta-600: #d60074;
+  --color-magenta-700: #be185d;
+  --color-magenta-800: #9d174d;
+  --color-magenta-900: #831843;
+  --color-magenta-950: #50072b;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes cardSheen {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  45% {
+    transform: translateX(250%) skewX(-25deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(250%) skewX(-25deg);
+    opacity: 0;
+  }
+}
+
+.animate-card-sheen {
+  animation: cardSheen 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes chipShine {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 0 rgba(251, 191, 36, 0));
+  }
+  50% {
+    filter: brightness(1.25) drop-shadow(0 0 6px rgba(251, 191, 36, 0.5));
+  }
+}
+
+.animate-chip-shine {
+  animation: chipShine 3.5s ease-in-out infinite;
+}
+
+@keyframes newYearSpark {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(12deg);
+  }
+}
+
+.animate-newyear-spark {
+  animation: newYearSpark 2.4s ease-in-out infinite;
+}
+
+@keyframes newYearFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-newyear-float {
+  animation: newYearFloat 3s ease-in-out infinite;
+}
